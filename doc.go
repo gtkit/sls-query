@@ -1,18 +1,17 @@
-// Package sls_query provides a lightweight client for executing SQL analysis
-// queries against Alibaba Cloud Simple Log Service (SLS).
+// Package sls_query 提供阿里云日志服务（SLS）SQL 分析查询的轻量级客户端。
 //
-// It calls the SLS REST API directly via HTTP, without depending on the
-// official aliyun-log-go-sdk. This keeps the dependency footprint minimal
-// and the API surface intentionally small.
+// 本包直接通过 HTTP REST API 调用 SLS 服务，不依赖官方 aliyun-log-go-sdk，
+// 保持最小的依赖占用和精简的 API 表面。仅专注 SQL/SPL 分析查询场景，
+// 不涉及日志投递、Shard 管理、消费组等高级功能。
 //
-// # Quick Start
+// # 快速上手
 //
 //	analyzer, err := sls_query.NewSimpleSLSAnalyzer(
-//	    "cn-hangzhou.log.aliyuncs.com",
-//	    "your-access-key-id",
-//	    "your-access-key-secret",
-//	    "your-project",
-//	    "your-logstore",
+//	    "cn-hangzhou.log.aliyuncs.com", // 区域端点（不带 project 前缀）
+//	    "your-access-key-id",            // 阿里云 AccessKey ID
+//	    "your-access-key-secret",        // 阿里云 AccessKey Secret
+//	    "your-project",                  // SLS Project 名称
+//	    "your-logstore",                 // SLS Logstore 名称
 //	)
 //	if err != nil {
 //	    log.Fatal(err)
@@ -28,17 +27,25 @@
 //	    fmt.Println(row["status"], row["cnt"])
 //	}
 //
-// # Advanced Usage
+// # 高级用法
 //
-// Use NewAnalyzer with functional options for finer control:
+// 通过 NewAnalyzer + 函数式选项进行精细化配置：
 //
 //	analyzer, err := sls_query.NewAnalyzer(
 //	    endpoint, akID, akSecret, project, logstore,
 //	    sls_query.WithTimeout(15*time.Second),
 //	    sls_query.WithMaxRetries(5),
+//	    sls_query.WithRetryDelay(500*time.Millisecond),
 //	)
 //
-// # Thread Safety
+// # 并发安全
 //
-// SimpleSLSAnalyzer is safe for concurrent use by multiple goroutines.
+// SimpleSLSAnalyzer 构造后所有字段只读，可以在多 goroutine 间安全共享，
+// 无需额外的锁机制。推荐在应用启动时创建单例，全进程复用。
+//
+// # 错误处理
+//
+// 本包定义了 3 个 sentinel error（ErrInvalidConfig、ErrIncompleteQuery、
+// ErrResponseTooLarge），以及 1 个结构化错误类型 SLSError。
+// 使用 errors.Is 判断 sentinel error，使用 errors.As 提取 SLSError 详情。
 package sls_query
