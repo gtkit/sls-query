@@ -1,0 +1,34 @@
+version: "2"
+
+run:
+  go: "1.26.2"
+
+linters:
+  enable:
+    - bodyclose
+    - gosec
+    - prealloc
+  settings:
+    gosec:
+      excludes:
+        - G401
+        - G505
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+
+formatters:
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
